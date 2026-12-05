@@ -1,6 +1,6 @@
 [project]
 id = "glfw"
-version = "0.12.0"
+version = "0.12.1"
 mach = "^7"
 src = "src"
 work = "out/{target.name}/{profile.name}"
@@ -43,6 +43,8 @@ kind = "static"
 entry = "lib/glfw.mach"
 out = "{project.work}/lib/glfw{artifact.suffix}"
 targets = ["*"]
+default = true
+export = true
 # mach tests an artifact's closure with that artifact's links, so the library
 # names everything the vendored archive needs for `mach test .` to link
 link = [
@@ -56,9 +58,28 @@ link = [
     "Cocoa", "AppKit", "Foundation", "CoreGraphics", "CoreServices",
     "IOKit", "CoreFoundation", "CoreVideo", "OpenGL",
 ]
-need = []
-default = true
-export = true
+
+[step.build-glfw]
+argv = ["bash", "tools/build-glfw.sh", "{project.work}/vendor/glfw"]
+in = [
+    "tools/build-glfw.sh",
+    "vendor/glfw/include/GLFW/*",
+    "vendor/glfw/src/*",
+    "vendor/glfw/deps/wayland/*",
+]
+out = ["{project.work}/vendor/glfw/libglfw.a"]
+
+[step.mingw-runtime]
+argv = ["bash", "tools/materialize-mingw-runtime.sh", "{project.work}/vendor/mingw/libmingw32.lib", "{project.work}/vendor/mingw/compiler_rt.lib"]
+in = ["tools/materialize-mingw-runtime.sh"]
+out = [
+    "{project.work}/vendor/mingw/libmingw32.lib",
+    "{project.work}/vendor/mingw/compiler_rt.lib",
+]
+
+[dep.std]
+git = "https://github.com/briar-systems/mach-std"
+version = "^10.5.0"
 
 # the vendored archive. glfw.c attributes every import to "glfw", or to "glfw-win"
 # on windows, so these keys stay the library's identity whichever GLFW provides
@@ -76,6 +97,59 @@ export = true
 source = "local"
 path = "{project.work}/vendor/glfw/libglfw.a"
 sys = ["windows"]
+arch = ["*"]
+abi = ["*"]
+export = true
+
+# the static archive needs these itself; a system libglfw.so resolved them
+# transitively. the link reaches no symbol through a library's own needs, so libc
+# is named too. X11/wayland/GL are dlopen'd at runtime, so they are not linked.
+#
+# every shared entry that attributes imports is loaded only where the image
+# imports from it. an exported entry reaches each artifact of a consumer, one
+# whose entry reaches no glfw code among them, and a PE image refuses a DLL it
+# imports nothing from
+[link.c]
+source = "system"
+name = "c"
+include = "referenced"
+sys = ["linux"]
+arch = ["*"]
+abi = ["*"]
+export = true
+
+[link.pthread]
+source = "system"
+name = "pthread"
+include = "referenced"
+sys = ["linux"]
+arch = ["*"]
+abi = ["*"]
+export = true
+
+[link.m]
+source = "system"
+name = "m"
+include = "referenced"
+sys = ["linux"]
+arch = ["*"]
+abi = ["*"]
+export = true
+
+[link.dl]
+source = "system"
+name = "dl"
+include = "referenced"
+sys = ["linux"]
+arch = ["*"]
+abi = ["*"]
+export = true
+
+[link.rt]
+source = "system"
+name = "rt"
+include = "referenced"
+sys = ["linux"]
 arch = ["*"]
 abi = ["*"]
 export = true
@@ -98,67 +172,30 @@ arch = ["*"]
 abi = ["*"]
 export = true
 
-# the static archive needs these itself; a system libglfw.so resolved them
-# transitively. the link reaches no symbol through a library's own needs, so libc
-# is named too. X11/wayland/GL are dlopen'd at runtime, so they are not linked.
-[link.c]
-source = "system"
-name = "c"
-sys = ["linux"]
-arch = ["*"]
-abi = ["*"]
-export = true
-
-[link.pthread]
-source = "system"
-name = "pthread"
-sys = ["linux"]
-arch = ["*"]
-abi = ["*"]
-export = true
-
-[link.m]
-source = "system"
-name = "m"
-sys = ["linux"]
-arch = ["*"]
-abi = ["*"]
-export = true
-
-[link.dl]
-source = "system"
-name = "dl"
-sys = ["linux"]
-arch = ["*"]
-abi = ["*"]
-export = true
-
-[link.rt]
-source = "system"
-name = "rt"
-sys = ["linux"]
-arch = ["*"]
-abi = ["*"]
-export = true
-
 # the four DLLs GLFW's win32 backend imports directly
 [link.gdi32]
 source = "system"
 name = "gdi32.dll"
+include = "referenced"
+sys = ["windows"]
+arch = ["*"]
+abi = ["*"]
+export = true
 symbols = [
     "ChoosePixelFormat", "CreateBitmap", "CreateDCW", "CreateDIBSection",
     "CreateRectRgn", "DeleteDC", "DeleteObject", "DescribePixelFormat",
     "GetDeviceCaps", "GetDeviceGammaRamp", "SetDeviceGammaRamp",
     "SetPixelFormat", "SwapBuffers",
 ]
-sys = ["windows"]
-arch = ["*"]
-abi = ["*"]
-export = true
 
 [link.user32]
 source = "system"
 name = "user32.dll"
+include = "referenced"
+sys = ["windows"]
+arch = ["*"]
+abi = ["*"]
+export = true
 symbols = [
     "AdjustWindowRectEx", "BringWindowToTop", "ChangeDisplaySettingsExW",
     "ClientToScreen", "ClipCursor", "CloseClipboard", "CreateIconIndirect",
@@ -184,23 +221,25 @@ symbols = [
     "TranslateMessage", "UnregisterClassW", "UnregisterDeviceNotification",
     "WaitMessage", "WindowFromPoint",
 ]
-sys = ["windows"]
-arch = ["*"]
-abi = ["*"]
-export = true
 
 [link.shell32]
 source = "system"
 name = "shell32.dll"
-symbols = ["DragAcceptFiles", "DragFinish", "DragQueryFileW", "DragQueryPoint"]
+include = "referenced"
 sys = ["windows"]
 arch = ["*"]
 abi = ["*"]
 export = true
+symbols = ["DragAcceptFiles", "DragFinish", "DragQueryFileW", "DragQueryPoint"]
 
 [link.kernel32]
 source = "system"
 name = "kernel32.dll"
+include = "referenced"
+sys = ["windows"]
+arch = ["*"]
+abi = ["*"]
+export = true
 symbols = [
     "DeleteCriticalSection", "EnterCriticalSection", "FormatMessageW",
     "FreeLibrary", "GetLastError", "GetModuleHandleExW", "GetModuleHandleW",
@@ -212,83 +251,91 @@ symbols = [
     "TlsGetValue", "TlsSetValue", "VerSetConditionMask",
     "WideCharToMultiByte",
 ]
-sys = ["windows"]
-arch = ["*"]
-abi = ["*"]
-export = true
 
 # the dynamic half of GLFW's C runtime surface. the remaining memcpy, memmove,
 # memset, strlen, sprintf, sscanf and vsnprintf need the static mingw CRT.
 [link.ucrt-heap]
 source = "system"
 name = "api-ms-win-crt-heap-l1-1-0.dll"
-symbols = ["malloc", "free", "realloc"]
+include = "referenced"
 sys = ["windows"]
 arch = ["*"]
 abi = ["*"]
 export = true
+symbols = ["malloc", "free", "realloc"]
 
 [link.ucrt-string]
 source = "system"
 name = "api-ms-win-crt-string-l1-1-0.dll"
+include = "referenced"
+sys = ["windows"]
+arch = ["*"]
+abi = ["*"]
+export = true
 symbols = [
     "strcmp", "strcpy", "strcspn", "strncmp", "strncpy",
     "strspn", "strtok", "wcscmp", "wcscpy", "wcslen",
 ]
-sys = ["windows"]
-arch = ["*"]
-abi = ["*"]
-export = true
 
 [link.ucrt-convert]
 source = "system"
 name = "api-ms-win-crt-convert-l1-1-0.dll"
-symbols = ["strtol", "strtoul"]
+include = "referenced"
 sys = ["windows"]
 arch = ["*"]
 abi = ["*"]
 export = true
+symbols = ["strtol", "strtoul"]
 
 [link.ucrt-utility]
 source = "system"
 name = "api-ms-win-crt-utility-l1-1-0.dll"
-symbols = ["qsort"]
+include = "referenced"
 sys = ["windows"]
 arch = ["*"]
 abi = ["*"]
 export = true
+symbols = ["qsort"]
 
 [link.ucrt-math]
 source = "system"
 name = "api-ms-win-crt-math-l1-1-0.dll"
-symbols = ["powf"]
+include = "referenced"
 sys = ["windows"]
 arch = ["*"]
 abi = ["*"]
 export = true
+symbols = ["powf"]
 
 [link.ucrt-private]
 source = "system"
 name = "api-ms-win-crt-private-l1-1-0.dll"
-symbols = ["strstr"]
+include = "referenced"
 sys = ["windows"]
 arch = ["*"]
 abi = ["*"]
 export = true
+symbols = ["strstr"]
 
 [link.ucrt-stdio]
 source = "system"
 name = "api-ms-win-crt-stdio-l1-1-0.dll"
-symbols = ["__stdio_common_vsprintf", "__stdio_common_vsscanf"]
+include = "referenced"
 sys = ["windows"]
 arch = ["*"]
 abi = ["*"]
 export = true
+symbols = ["__stdio_common_vsprintf", "__stdio_common_vsscanf"]
 
 # the logical name matches std's, so a symbol both claim names one provider
 [link.libsystem]
 source = "system"
 name = "/usr/lib/libSystem.B.dylib"
+include = "referenced"
+sys = ["darwin"]
+arch = ["*"]
+abi = ["*"]
+export = true
 symbols = [
     "__assert_rtn", "__bzero", "__memcpy_chk", "__sprintf_chk",
     "__stack_chk_fail", "__stack_chk_guard", "_NSConcreteGlobalBlock",
@@ -302,14 +349,15 @@ symbols = [
     "strspn", "strstr", "strtok", "strtol", "strtoul", "usleep",
     "vsnprintf",
 ]
-sys = ["darwin"]
-arch = ["*"]
-abi = ["*"]
-export = true
 
 [link.objc]
 source = "system"
 name = "/usr/lib/libobjc.A.dylib"
+include = "referenced"
+sys = ["darwin"]
+arch = ["*"]
+abi = ["*"]
+export = true
 symbols = [
     "OBJC_CLASS_$_NSObject", "OBJC_METACLASS_$_NSObject",
     "_objc_empty_cache", "objc_alloc", "objc_alloc_init", "objc_autorelease",
@@ -318,11 +366,10 @@ symbols = [
     "objc_msgSend_stret", "objc_opt_class", "objc_opt_isKindOfClass",
     "objc_opt_respondsToSelector", "objc_release", "objc_retain",
 ]
-sys = ["darwin"]
-arch = ["*"]
-abi = ["*"]
-export = true
 
+# Cocoa, CoreVideo and OpenGL claim no symbol and are loaded for what loading
+# them does: nsgl finds OpenGL by its bundle identifier. so they are always
+# included
 [link.Cocoa]
 source = "framework"
 name = "Cocoa"
@@ -334,6 +381,11 @@ export = true
 [link.AppKit]
 source = "framework"
 name = "AppKit"
+include = "referenced"
+sys = ["darwin"]
+arch = ["*"]
+abi = ["*"]
+export = true
 symbols = [
     "NSApp", "NSCalibratedRGBColorSpace", "NSPasteboardTypeString",
     "NSPasteboardTypeURL", "NSPasteboardURLReadingFileURLsOnlyKey",
@@ -349,14 +401,15 @@ symbols = [
     "OBJC_CLASS_$_NSView", "OBJC_CLASS_$_NSWindow",
     "OBJC_METACLASS_$_NSView", "OBJC_METACLASS_$_NSWindow",
 ]
-sys = ["darwin"]
-arch = ["*"]
-abi = ["*"]
-export = true
 
 [link.Foundation]
 source = "framework"
 name = "Foundation"
+include = "referenced"
+sys = ["darwin"]
+arch = ["*"]
+abi = ["*"]
+export = true
 symbols = [
     "NSMouseInRect", "NSSelectorFromString",
     "OBJC_CLASS_$_NSAttributedString", "OBJC_CLASS_$_NSBundle",
@@ -364,14 +417,15 @@ symbols = [
     "OBJC_CLASS_$_NSNotificationCenter", "OBJC_CLASS_$_NSString",
     "OBJC_CLASS_$_NSThread",
 ]
-sys = ["darwin"]
-arch = ["*"]
-abi = ["*"]
-export = true
 
 [link.CoreGraphics]
 source = "framework"
 name = "CoreGraphics"
+include = "referenced"
+sys = ["darwin"]
+arch = ["*"]
+abi = ["*"]
+export = true
 symbols = [
     "CGAcquireDisplayFadeReservation", "CGAssociateMouseAndMouseCursorPosition",
     "CGDisplayBounds", "CGDisplayCopyAllDisplayModes",
@@ -389,23 +443,25 @@ symbols = [
     "CGReleaseDisplayFadeReservation", "CGSetDisplayTransferByTable",
     "CGWarpMouseCursorPosition",
 ]
-sys = ["darwin"]
-arch = ["*"]
-abi = ["*"]
-export = true
 
 [link.CoreServices]
 source = "framework"
 name = "CoreServices"
-symbols = ["UCKeyTranslate"]
+include = "referenced"
 sys = ["darwin"]
 arch = ["*"]
 abi = ["*"]
 export = true
+symbols = ["UCKeyTranslate"]
 
 [link.CoreFoundation]
 source = "framework"
 name = "CoreFoundation"
+include = "referenced"
+sys = ["darwin"]
+arch = ["*"]
+abi = ["*"]
+export = true
 symbols = [
     "CFArrayAppendValue", "CFArrayCreateMutable", "CFArrayGetCount",
     "CFArrayGetValueAtIndex", "CFArraySortValues",
@@ -429,14 +485,15 @@ symbols = [
     "kCFAllocatorNull", "kCFRunLoopDefaultMode", "kCFTypeArrayCallBacks",
     "kCFTypeDictionaryKeyCallBacks", "kCFTypeDictionaryValueCallBacks",
 ]
-sys = ["darwin"]
-arch = ["*"]
-abi = ["*"]
-export = true
 
 [link.IOKit]
 source = "framework"
 name = "IOKit"
+include = "referenced"
+sys = ["darwin"]
+arch = ["*"]
+abi = ["*"]
+export = true
 symbols = [
     "IODisplayCreateInfoDictionary", "IOHIDDeviceCopyMatchingElements",
     "IOHIDDeviceGetProperty", "IOHIDDeviceGetValue",
@@ -451,10 +508,6 @@ symbols = [
     "IORegistryEntryCreateCFProperty", "IOServiceGetMatchingServices",
     "IOServiceMatching",
 ]
-sys = ["darwin"]
-arch = ["*"]
-abi = ["*"]
-export = true
 
 [link.CoreVideo]
 source = "framework"
@@ -471,27 +524,3 @@ sys = ["darwin"]
 arch = ["*"]
 abi = ["*"]
 export = true
-
-[step.build-glfw]
-argv = ["bash", "tools/build-glfw.sh", "{project.work}/vendor/glfw"]
-in = [
-    "tools/build-glfw.sh",
-    "vendor/glfw/include/GLFW/*",
-    "vendor/glfw/src/*",
-    "vendor/glfw/deps/wayland/*",
-]
-out = ["{project.work}/vendor/glfw/libglfw.a"]
-need = []
-
-[step.mingw-runtime]
-argv = ["bash", "tools/materialize-mingw-runtime.sh", "{project.work}/vendor/mingw/libmingw32.lib", "{project.work}/vendor/mingw/compiler_rt.lib"]
-in = ["tools/materialize-mingw-runtime.sh"]
-out = [
-    "{project.work}/vendor/mingw/libmingw32.lib",
-    "{project.work}/vendor/mingw/compiler_rt.lib",
-]
-need = []
-
-[dep.std]
-git = "https://github.com/briar-systems/mach-std"
-version = "^10.5.0"

@@ -11,10 +11,12 @@ import re, sys
 path = sys.argv[1]
 lines = open(path).read().split("\n")
 vendored = 'path = "{project.work}/vendor/glfw/libglfw.a"'
+# a shared entry is loaded only where the image imports from it, as the rest are
+shared = 'source = "system"\ninclude = "referenced"'
 edits = {
-    ("link.glfw", 'source = "local"'): 'source = "system"',
+    ("link.glfw", 'source = "local"'): shared,
     ("link.glfw", vendored): 'name = "glfw"',
-    ("link.glfw-win", 'source = "local"'): 'source = "system"',
+    ("link.glfw-win", 'source = "local"'): shared,
     ("link.glfw-win", vendored): 'name = "glfw3.dll"',
 }
 done = set()
