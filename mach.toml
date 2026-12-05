@@ -101,8 +101,14 @@ export = true
 # the static archive needs these itself; a system libglfw.so resolved them
 # transitively. the link reaches no symbol through a library's own needs, so libc
 # is named too. X11/wayland/GL are dlopen'd at runtime, so they are not linked.
+#
+# every shared entry that attributes imports is loaded only where the image
+# imports from it. an exported entry reaches each artifact of a consumer, one
+# whose entry reaches no glfw code among them, and a PE image refuses a DLL it
+# imports nothing from
 [link.c]
 source = "system"
+include = "referenced"
 name = "c"
 sys = ["linux"]
 arch = ["*"]
@@ -111,6 +117,7 @@ export = true
 
 [link.pthread]
 source = "system"
+include = "referenced"
 name = "pthread"
 sys = ["linux"]
 arch = ["*"]
@@ -119,6 +126,7 @@ export = true
 
 [link.m]
 source = "system"
+include = "referenced"
 name = "m"
 sys = ["linux"]
 arch = ["*"]
@@ -127,6 +135,7 @@ export = true
 
 [link.dl]
 source = "system"
+include = "referenced"
 name = "dl"
 sys = ["linux"]
 arch = ["*"]
@@ -135,6 +144,7 @@ export = true
 
 [link.rt]
 source = "system"
+include = "referenced"
 name = "rt"
 sys = ["linux"]
 arch = ["*"]
@@ -144,6 +154,7 @@ export = true
 # the four DLLs GLFW's win32 backend imports directly
 [link.gdi32]
 source = "system"
+include = "referenced"
 name = "gdi32.dll"
 symbols = [
     "ChoosePixelFormat", "CreateBitmap", "CreateDCW", "CreateDIBSection",
@@ -158,6 +169,7 @@ export = true
 
 [link.user32]
 source = "system"
+include = "referenced"
 name = "user32.dll"
 symbols = [
     "AdjustWindowRectEx", "BringWindowToTop", "ChangeDisplaySettingsExW",
@@ -191,6 +203,7 @@ export = true
 
 [link.shell32]
 source = "system"
+include = "referenced"
 name = "shell32.dll"
 symbols = ["DragAcceptFiles", "DragFinish", "DragQueryFileW", "DragQueryPoint"]
 sys = ["windows"]
@@ -200,6 +213,7 @@ export = true
 
 [link.kernel32]
 source = "system"
+include = "referenced"
 name = "kernel32.dll"
 symbols = [
     "DeleteCriticalSection", "EnterCriticalSection", "FormatMessageW",
@@ -221,6 +235,7 @@ export = true
 # memset, strlen, sprintf, sscanf and vsnprintf need the static mingw CRT.
 [link.ucrt-heap]
 source = "system"
+include = "referenced"
 name = "api-ms-win-crt-heap-l1-1-0.dll"
 symbols = ["malloc", "free", "realloc"]
 sys = ["windows"]
@@ -230,6 +245,7 @@ export = true
 
 [link.ucrt-string]
 source = "system"
+include = "referenced"
 name = "api-ms-win-crt-string-l1-1-0.dll"
 symbols = [
     "strcmp", "strcpy", "strcspn", "strncmp", "strncpy",
@@ -242,6 +258,7 @@ export = true
 
 [link.ucrt-convert]
 source = "system"
+include = "referenced"
 name = "api-ms-win-crt-convert-l1-1-0.dll"
 symbols = ["strtol", "strtoul"]
 sys = ["windows"]
@@ -251,6 +268,7 @@ export = true
 
 [link.ucrt-utility]
 source = "system"
+include = "referenced"
 name = "api-ms-win-crt-utility-l1-1-0.dll"
 symbols = ["qsort"]
 sys = ["windows"]
@@ -260,6 +278,7 @@ export = true
 
 [link.ucrt-math]
 source = "system"
+include = "referenced"
 name = "api-ms-win-crt-math-l1-1-0.dll"
 symbols = ["powf"]
 sys = ["windows"]
@@ -269,6 +288,7 @@ export = true
 
 [link.ucrt-private]
 source = "system"
+include = "referenced"
 name = "api-ms-win-crt-private-l1-1-0.dll"
 symbols = ["strstr"]
 sys = ["windows"]
@@ -278,6 +298,7 @@ export = true
 
 [link.ucrt-stdio]
 source = "system"
+include = "referenced"
 name = "api-ms-win-crt-stdio-l1-1-0.dll"
 symbols = ["__stdio_common_vsprintf", "__stdio_common_vsscanf"]
 sys = ["windows"]
@@ -288,6 +309,7 @@ export = true
 # the logical name matches std's, so a symbol both claim names one provider
 [link.libsystem]
 source = "system"
+include = "referenced"
 name = "/usr/lib/libSystem.B.dylib"
 symbols = [
     "__assert_rtn", "__bzero", "__memcpy_chk", "__sprintf_chk",
@@ -309,6 +331,7 @@ export = true
 
 [link.objc]
 source = "system"
+include = "referenced"
 name = "/usr/lib/libobjc.A.dylib"
 symbols = [
     "OBJC_CLASS_$_NSObject", "OBJC_METACLASS_$_NSObject",
@@ -323,6 +346,8 @@ arch = ["*"]
 abi = ["*"]
 export = true
 
+# these three claim no symbol and are loaded for what loading them does: nsgl
+# finds OpenGL by its bundle identifier. so they are always included
 [link.Cocoa]
 source = "framework"
 name = "Cocoa"
@@ -333,6 +358,7 @@ export = true
 
 [link.AppKit]
 source = "framework"
+include = "referenced"
 name = "AppKit"
 symbols = [
     "NSApp", "NSCalibratedRGBColorSpace", "NSPasteboardTypeString",
@@ -356,6 +382,7 @@ export = true
 
 [link.Foundation]
 source = "framework"
+include = "referenced"
 name = "Foundation"
 symbols = [
     "NSMouseInRect", "NSSelectorFromString",
@@ -371,6 +398,7 @@ export = true
 
 [link.CoreGraphics]
 source = "framework"
+include = "referenced"
 name = "CoreGraphics"
 symbols = [
     "CGAcquireDisplayFadeReservation", "CGAssociateMouseAndMouseCursorPosition",
@@ -396,6 +424,7 @@ export = true
 
 [link.CoreServices]
 source = "framework"
+include = "referenced"
 name = "CoreServices"
 symbols = ["UCKeyTranslate"]
 sys = ["darwin"]
@@ -405,6 +434,7 @@ export = true
 
 [link.CoreFoundation]
 source = "framework"
+include = "referenced"
 name = "CoreFoundation"
 symbols = [
     "CFArrayAppendValue", "CFArrayCreateMutable", "CFArrayGetCount",
@@ -436,6 +466,7 @@ export = true
 
 [link.IOKit]
 source = "framework"
+include = "referenced"
 name = "IOKit"
 symbols = [
     "IODisplayCreateInfoDictionary", "IOHIDDeviceCopyMatchingElements",
