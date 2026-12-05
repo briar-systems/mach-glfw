@@ -1,6 +1,6 @@
 [project]
 id = "glfw"
-version = "0.12.0"
+version = "0.12.1"
 mach = "^7"
 src = "src"
 work = "out/{target.name}/{profile.name}"

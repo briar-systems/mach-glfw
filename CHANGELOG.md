@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-05
+
+### Changed
+- `mach.toml` states the project's structure first, then its link entries by system, each in one key order with its `symbols` last. It parses to the same tables, and a build plans the same links for every target (#122).
+
+### Fixed
+- An artifact of a consumer whose entry reaches no glfw code links on windows, where it was refused with `link.input_invalid` naming `gdi32`. Every exported shared link entry that attributes imports states `include = "referenced"`, so a library is loaded only where the image imports from it, and on linux such an artifact no longer names `libpthread`, `libdl` and `librt` as needed with nothing bound to them. `Cocoa`, `CoreVideo` and `OpenGL` claim no symbol and stay always included (#120).
+- `tools/system-glfw.sh` writes the system GLFW entries with `include = "referenced"` as well (#120).
+
 ## [0.12.0] - 2026-12-03
 
 ### Changed
