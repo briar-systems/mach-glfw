@@ -47,10 +47,10 @@ That writes this stanza to `mach.toml`:
 ```toml
 [dep.glfw]
 git = "https://github.com/briar-systems/mach-glfw"
-version = "^0.10.0"
+version = "^0.12.1"
 ```
 
-Requires Mach 7 and a Mach 7 std (std's `branch/dev` until its release).
+Requires Mach 7 and std 10.
 
 ## Goals
 
