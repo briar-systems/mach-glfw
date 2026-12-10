@@ -14,9 +14,11 @@ use std.types.result.res;
 use std.types.string.str_equals;
 
 # glClearColor(red, green, blue, alpha)
-def GlClearColorFun: fun(f32, f32, f32, f32);
+#[convention("platform")]
+def PFNGLCLEARCOLORPROC: fun(f32, f32, f32, f32);
 # glClear(mask)
-def GlClearFun: fun(u32);
+#[convention("platform")]
+def PFNGLCLEARPROC: fun(u32);
 
 val GL_COLOR_BUFFER_BIT: u32 = 0x00004000;
 
@@ -77,8 +79,8 @@ fun main(argc: i64, argv: **u8) i64 {
         glfw.terminate();
         ret 1;
     }
-    val clear_color: GlClearColorFun = clear_color_address.some:~GlClearColorFun;
-    val clear:       GlClearFun      = clear_address.some:~GlClearFun;
+    val clear_color: PFNGLCLEARCOLORPROC = clear_color_address.some:~PFNGLCLEARCOLORPROC;
+    val clear:       PFNGLCLEARPROC      = clear_address.some:~PFNGLCLEARPROC;
 
     for (!glfw.window_should_close(w)) {
         val t:     f64 = glfw.get_time();

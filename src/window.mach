@@ -20,23 +20,23 @@ pub rec Window {
 }
 
 # window position callback (window, xpos, ypos)
-pub def WindowPosFun: fun(ptr, i32, i32);
+pub def WindowPosFun: c.GLFWwindowposfun;
 # window size callback (window, width, height)
-pub def WindowSizeFun: fun(ptr, i32, i32);
+pub def WindowSizeFun: c.GLFWwindowsizefun;
 # window close-request callback (window)
-pub def WindowCloseFun: fun(ptr);
+pub def WindowCloseFun: c.GLFWwindowclosefun;
 # window damage/refresh callback (window)
-pub def WindowRefreshFun: fun(ptr);
+pub def WindowRefreshFun: c.GLFWwindowrefreshfun;
 # focus callback (window, focused)
-pub def WindowFocusFun: fun(ptr, i32);
+pub def WindowFocusFun: c.GLFWwindowfocusfun;
 # iconify callback (window, iconified)
-pub def WindowIconifyFun: fun(ptr, i32);
+pub def WindowIconifyFun: c.GLFWwindowiconifyfun;
 # maximize callback (window, maximized)
-pub def WindowMaximizeFun: fun(ptr, i32);
+pub def WindowMaximizeFun: c.GLFWwindowmaximizefun;
 # framebuffer size callback (window, width, height)
-pub def FramebufferSizeFun: fun(ptr, i32, i32);
+pub def FramebufferSizeFun: c.GLFWframebuffersizefun;
 # content scale callback (window, xscale, yscale)
-pub def WindowContentScaleFun: fun(ptr, f32, f32);
+pub def WindowContentScaleFun: c.GLFWwindowcontentscalefun;
 
 # rewrap a raw handle received in a callback
 # ---

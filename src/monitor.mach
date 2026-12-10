@@ -17,7 +17,7 @@ pub rec Monitor {
 
 # monitor configuration callback (monitor, core.CONNECTED or
 # core.DISCONNECTED)
-pub def MonitorFun: fun(ptr, i32);
+pub def MonitorFun: c.GLFWmonitorfun;
 
 # rewrap a raw handle received in a callback
 # ---
