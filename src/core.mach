@@ -17,7 +17,7 @@ pub val CONNECTED:    i32 = 0x00040001;
 pub val DISCONNECTED: i32 = 0x00040002;
 
 # error callback. receives an error code and a UTF-8 description
-pub def ErrorFun: fun(i32, *u8);
+pub def ErrorFun: c.GLFWerrorfun;
 
 # initialize the GLFW library. call before most other functions
 # ---
@@ -147,8 +147,8 @@ pub fun extension_supported(extension: str) bool {
     ret c.glfwExtensionSupported(extension) != 0;
 }
 
-# address of an OpenGL (ES) function for the current
-# context. reinterpret the result as the proper fun type before calling
+# address of an OpenGL (ES) function for the current context. reinterpret the
+# result as a #[convention("platform")] fun type before calling
 # ---
 # procname: function name
 # ret:      function address, or none if the context does not provide it

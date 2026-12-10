@@ -113,7 +113,7 @@ Type mapping:
 | `const char*` | `*u8` |
 | `GLFWwindow*`, `GLFWmonitor*`, `GLFWcursor*` (opaque) | `ptr` |
 | `GLFWvidmode*`, `GLFWimage*`, … (transparent structs) | pointer to a Mach `rec` with identical layout |
-| callback function pointers | `fun(...)` types, C-faithful signatures |
+| callback function pointers (`GLFWkeyfun`, …) | `#[convention("platform")]` `def`s in `c.mach`, C-faithful signatures |
 | `uint64_t` | `u64` |
 
 Transparent structs (`GLFWvidmode`, `GLFWgammaramp`, `GLFWimage`,
@@ -176,16 +176,19 @@ Error model:
 
 Callback model:
 
-- Callbacks are plain Mach functions; Mach compiles to the SysV C ABI on the
-  supported target, so a `fun` passes directly to GLFW. A display-free test
-  in `core.mach` pins this ABI guarantee (GLFW invokes a Mach error
+- Callbacks are plain Mach functions. GLFW calls them by the platform's C
+  convention, so each callback type is a `#[convention("platform")]` `def`
+  named for its GLFW typedef in `c.mach` (`GLFWkeyfun`, ...). Naming a Mach
+  function where one is expected passes a platform-convention entry to it. A
+  display-free test in `core.mach` pins this (GLFW invokes a Mach error
   callback).
-- Callback `def` types live in the module that owns the setter and use **raw
-  C-faithful signatures** — first parameter `ptr` (the `GLFWwindow*`), not
-  `Window`, because GLFW is the caller and the C ABI is the contract:
+- The module that owns the setter re-exports the callback type under its
+  Mach name, with **raw C-faithful signatures**: first parameter `ptr` (the
+  `GLFWwindow*`), not `Window`, because GLFW is the caller and the C ABI is
+  the contract:
 
   ```mach
-  pub def KeyFun: fun(ptr, i32, i32, i32, i32);    # window, key, scancode, action, mods
+  pub def KeyFun: c.GLFWkeyfun;    # fun(ptr, i32, i32, i32, i32): window, key, scancode, action, mods
   pub fun set_key_callback(w: Window, cb: KeyFun) { c.glfwSetKeyCallback(w.handle, cb); }
   ```
 
