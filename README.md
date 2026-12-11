@@ -47,10 +47,10 @@ That writes this stanza to `mach.toml`:
 ```toml
 [dep.glfw]
 git = "https://github.com/briar-systems/mach-glfw"
-version = "^0.12.1"
+version = "^0.13.0"
 ```
 
-Requires Mach 7 and std 10.
+Requires Mach 8 and std 10.
 
 ## Goals
 
@@ -113,7 +113,7 @@ Type mapping:
 | `const char*` | `*u8` |
 | `GLFWwindow*`, `GLFWmonitor*`, `GLFWcursor*` (opaque) | `ptr` |
 | `GLFWvidmode*`, `GLFWimage*`, … (transparent structs) | pointer to a Mach `rec` with identical layout |
-| callback function pointers | `fun(...)` types, C-faithful signatures |
+| callback function pointers | `#[convention("platform")]` aliases with GLFW's C names (`GLFWkeyfun`), C-faithful signatures |
 | `uint64_t` | `u64` |
 
 Transparent structs (`GLFWvidmode`, `GLFWgammaramp`, `GLFWimage`,
@@ -176,8 +176,10 @@ Error model:
 
 Callback model:
 
-- Callbacks are plain Mach functions; Mach compiles to the SysV C ABI on the
-  supported target, so a `fun` passes directly to GLFW. A display-free test
+- Callbacks are plain Mach functions. Each callback type is a
+  `#[convention("platform")]` alias, and a function named where one is
+  expected is converted to the platform's C convention, so a handler passes
+  to GLFW by name. A display-free test
   in `core.mach` pins this ABI guarantee (GLFW invokes a Mach error
   callback).
 - Callback `def` types live in the module that owns the setter and use **raw
@@ -185,7 +187,7 @@ Callback model:
   `Window`, because GLFW is the caller and the C ABI is the contract:
 
   ```mach
-  pub def KeyFun: fun(ptr, i32, i32, i32, i32);    # window, key, scancode, action, mods
+  pub def KeyFun: c.GLFWkeyfun;    # window, key, scancode, action, mods, by the platform's convention
   pub fun set_key_callback(w: Window, cb: KeyFun) { c.glfwSetKeyCallback(w.handle, cb); }
   ```
 

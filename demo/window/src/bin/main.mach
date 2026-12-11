@@ -14,8 +14,10 @@ use std.types.result.res;
 use std.types.string.str_equals;
 
 # glClearColor(red, green, blue, alpha)
+#[convention("platform")]
 def GlClearColorFun: fun(f32, f32, f32, f32);
 # glClear(mask)
+#[convention("platform")]
 def GlClearFun: fun(u32);
 
 val GL_COLOR_BUFFER_BIT: u32 = 0x00004000;
