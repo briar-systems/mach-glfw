@@ -36,11 +36,11 @@ pub rec Cursor {
 }
 
 # key callback (window, key, scancode, action, mods)
-pub def KeyFun: fun(ptr, i32, i32, i32, i32);
+pub def KeyFun: c.GLFWkeyfun;
 # text input callback (window, codepoint)
-pub def CharFun: fun(ptr, u32);
+pub def CharFun: c.GLFWcharfun;
 # text input with modifiers callback (window, codepoint, mods)
-pub def CharModsFun: fun(ptr, u32, i32);
+pub def CharModsFun: c.GLFWcharmodsfun;
 # IME preedit callback (window, codepoint count, codepoints, block count,
 # block sizes, focused block, caret). the codepoints are the composition in
 # progress, split into block count attributed blocks whose lengths are block
@@ -48,26 +48,26 @@ pub def CharModsFun: fun(ptr, u32, i32);
 # the composition ended, committed or cancelled, or that none is in progress.
 # committed text arrives through the char callback. the arrays are GLFW-owned
 # and valid only for the call.
-pub def PreeditFun: fun(ptr, i32, *u32, i32, *i32, i32, i32);
+pub def PreeditFun: c.GLFWpreeditfun;
 # IME on/off change callback (window)
-pub def ImeStatusFun: fun(ptr);
+pub def ImeStatusFun: c.GLFWimestatusfun;
 # preedit candidate list callback (window, candidate count, selected index,
 # page start, page size), win32 only and only with the
 # hint.MANAGE_PREEDIT_CANDIDATE init hint
-pub def PreeditCandidateFun: fun(ptr, i32, i32, i32, i32);
+pub def PreeditCandidateFun: c.GLFWpreeditcandidatefun;
 # mouse button callback (window, button, action, mods)
-pub def MouseButtonFun: fun(ptr, i32, i32, i32);
+pub def MouseButtonFun: c.GLFWmousebuttonfun;
 # cursor position callback (window, xpos, ypos)
-pub def CursorPosFun: fun(ptr, f64, f64);
+pub def CursorPosFun: c.GLFWcursorposfun;
 # cursor enter/leave callback (window, entered)
-pub def CursorEnterFun: fun(ptr, i32);
+pub def CursorEnterFun: c.GLFWcursorenterfun;
 # scroll callback (window, xoffset, yoffset)
-pub def ScrollFun: fun(ptr, f64, f64);
+pub def ScrollFun: c.GLFWscrollfun;
 # path drop callback (window, count, paths)
-pub def DropFun: fun(ptr, i32, **u8);
+pub def DropFun: c.GLFWdropfun;
 # joystick configuration callback (jid, core.CONNECTED or
 # core.DISCONNECTED)
-pub def JoystickFun: fun(i32, i32);
+pub def JoystickFun: c.GLFWjoystickfun;
 
 # read an input mode of the window
 # ---

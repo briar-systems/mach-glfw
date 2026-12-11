@@ -17,7 +17,7 @@ pub val CONNECTED:    i32 = 0x00040001;
 pub val DISCONNECTED: i32 = 0x00040002;
 
 # error callback. receives an error code and a UTF-8 description
-pub def ErrorFun: fun(i32, *u8);
+pub def ErrorFun: c.GLFWerrorfun;
 
 # initialize the GLFW library. call before most other functions
 # ---

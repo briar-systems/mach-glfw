@@ -71,9 +71,13 @@ pub ext fun glfwGetVersionString() *u8;
 #[library(GLFW)]
 pub ext fun glfwGetError(description: **u8) i32;
 
+# the C type of the callback glfwSetErrorCallback takes
+#[convention("platform")]
+pub def GLFWerrorfun: fun(i32, *u8);
+
 # sets the error callback, returns the previous one
 #[library(GLFW)]
-pub ext fun glfwSetErrorCallback(callback: fun(i32, *u8)) ptr;
+pub ext fun glfwSetErrorCallback(callback: GLFWerrorfun) ptr;
 
 # returns the currently selected platform
 #[library(GLFW)]
@@ -119,9 +123,13 @@ pub ext fun glfwSetMonitorUserPointer(monitor: ptr, pointer: ptr);
 #[library(GLFW)]
 pub ext fun glfwGetMonitorUserPointer(monitor: ptr) ptr;
 
+# the C type of the callback glfwSetMonitorCallback takes
+#[convention("platform")]
+pub def GLFWmonitorfun: fun(ptr, i32);
+
 # sets the monitor configuration callback, returns the previous one
 #[library(GLFW)]
-pub ext fun glfwSetMonitorCallback(callback: fun(ptr, i32)) ptr;
+pub ext fun glfwSetMonitorCallback(callback: GLFWmonitorfun) ptr;
 
 # returns the available video modes for the monitor
 #[library(GLFW)]
@@ -279,41 +287,77 @@ pub ext fun glfwSetWindowUserPointer(window: ptr, pointer: ptr);
 #[library(GLFW)]
 pub ext fun glfwGetWindowUserPointer(window: ptr) ptr;
 
+# the C type of the callback glfwSetWindowPosCallback takes
+#[convention("platform")]
+pub def GLFWwindowposfun: fun(ptr, i32, i32);
+
 # sets the position callback for the window, returns the previous one
 #[library(GLFW)]
-pub ext fun glfwSetWindowPosCallback(window: ptr, callback: fun(ptr, i32, i32)) ptr;
+pub ext fun glfwSetWindowPosCallback(window: ptr, callback: GLFWwindowposfun) ptr;
+
+# the C type of the callback glfwSetWindowSizeCallback takes
+#[convention("platform")]
+pub def GLFWwindowsizefun: fun(ptr, i32, i32);
 
 # sets the size callback for the window, returns the previous one
 #[library(GLFW)]
-pub ext fun glfwSetWindowSizeCallback(window: ptr, callback: fun(ptr, i32, i32)) ptr;
+pub ext fun glfwSetWindowSizeCallback(window: ptr, callback: GLFWwindowsizefun) ptr;
+
+# the C type of the callback glfwSetWindowCloseCallback takes
+#[convention("platform")]
+pub def GLFWwindowclosefun: fun(ptr);
 
 # sets the close callback for the window, returns the previous one
 #[library(GLFW)]
-pub ext fun glfwSetWindowCloseCallback(window: ptr, callback: fun(ptr)) ptr;
+pub ext fun glfwSetWindowCloseCallback(window: ptr, callback: GLFWwindowclosefun) ptr;
+
+# the C type of the callback glfwSetWindowRefreshCallback takes
+#[convention("platform")]
+pub def GLFWwindowrefreshfun: fun(ptr);
 
 # sets the refresh callback for the window, returns the previous one
 #[library(GLFW)]
-pub ext fun glfwSetWindowRefreshCallback(window: ptr, callback: fun(ptr)) ptr;
+pub ext fun glfwSetWindowRefreshCallback(window: ptr, callback: GLFWwindowrefreshfun) ptr;
+
+# the C type of the callback glfwSetWindowFocusCallback takes
+#[convention("platform")]
+pub def GLFWwindowfocusfun: fun(ptr, i32);
 
 # sets the focus callback for the window, returns the previous one
 #[library(GLFW)]
-pub ext fun glfwSetWindowFocusCallback(window: ptr, callback: fun(ptr, i32)) ptr;
+pub ext fun glfwSetWindowFocusCallback(window: ptr, callback: GLFWwindowfocusfun) ptr;
+
+# the C type of the callback glfwSetWindowIconifyCallback takes
+#[convention("platform")]
+pub def GLFWwindowiconifyfun: fun(ptr, i32);
 
 # sets the iconify callback for the window, returns the previous one
 #[library(GLFW)]
-pub ext fun glfwSetWindowIconifyCallback(window: ptr, callback: fun(ptr, i32)) ptr;
+pub ext fun glfwSetWindowIconifyCallback(window: ptr, callback: GLFWwindowiconifyfun) ptr;
+
+# the C type of the callback glfwSetWindowMaximizeCallback takes
+#[convention("platform")]
+pub def GLFWwindowmaximizefun: fun(ptr, i32);
 
 # sets the maximize callback for the window, returns the previous one
 #[library(GLFW)]
-pub ext fun glfwSetWindowMaximizeCallback(window: ptr, callback: fun(ptr, i32)) ptr;
+pub ext fun glfwSetWindowMaximizeCallback(window: ptr, callback: GLFWwindowmaximizefun) ptr;
+
+# the C type of the callback glfwSetFramebufferSizeCallback takes
+#[convention("platform")]
+pub def GLFWframebuffersizefun: fun(ptr, i32, i32);
 
 # sets the framebuffer resize callback for the window, returns the previous one
 #[library(GLFW)]
-pub ext fun glfwSetFramebufferSizeCallback(window: ptr, callback: fun(ptr, i32, i32)) ptr;
+pub ext fun glfwSetFramebufferSizeCallback(window: ptr, callback: GLFWframebuffersizefun) ptr;
+
+# the C type of the callback glfwSetWindowContentScaleCallback takes
+#[convention("platform")]
+pub def GLFWwindowcontentscalefun: fun(ptr, f32, f32);
 
 # sets the content scale callback for the window, returns the previous one
 #[library(GLFW)]
-pub ext fun glfwSetWindowContentScaleCallback(window: ptr, callback: fun(ptr, f32, f32)) ptr;
+pub ext fun glfwSetWindowContentScaleCallback(window: ptr, callback: GLFWwindowcontentscalefun) ptr;
 
 # processes all pending events
 #[library(GLFW)]
@@ -403,49 +447,93 @@ pub ext fun glfwSetTextInputFocus(window: ptr, focused: i32);
 #[library(GLFW)]
 pub ext fun glfwGetPreeditCandidate(window: ptr, index: i32, textCount: *i32) *u32;
 
+# the C type of the callback glfwSetKeyCallback takes
+#[convention("platform")]
+pub def GLFWkeyfun: fun(ptr, i32, i32, i32, i32);
+
 # sets the key callback for the window, returns the previous one
 #[library(GLFW)]
-pub ext fun glfwSetKeyCallback(window: ptr, callback: fun(ptr, i32, i32, i32, i32)) ptr;
+pub ext fun glfwSetKeyCallback(window: ptr, callback: GLFWkeyfun) ptr;
+
+# the C type of the callback glfwSetCharCallback takes
+#[convention("platform")]
+pub def GLFWcharfun: fun(ptr, u32);
 
 # sets the Unicode character callback for the window, returns the previous one
 #[library(GLFW)]
-pub ext fun glfwSetCharCallback(window: ptr, callback: fun(ptr, u32)) ptr;
+pub ext fun glfwSetCharCallback(window: ptr, callback: GLFWcharfun) ptr;
+
+# the C type of the callback glfwSetCharModsCallback takes
+#[convention("platform")]
+pub def GLFWcharmodsfun: fun(ptr, u32, i32);
 
 # sets the character-with-modifiers callback for the window, returns the previous one
 #[library(GLFW)]
-pub ext fun glfwSetCharModsCallback(window: ptr, callback: fun(ptr, u32, i32)) ptr;
+pub ext fun glfwSetCharModsCallback(window: ptr, callback: GLFWcharmodsfun) ptr;
+
+# the C type of the callback glfwSetPreeditCallback takes
+#[convention("platform")]
+pub def GLFWpreeditfun: fun(ptr, i32, *u32, i32, *i32, i32, i32);
 
 # sets the IME preedit callback for the window, returns the previous one
 #[library(GLFW)]
-pub ext fun glfwSetPreeditCallback(window: ptr, callback: fun(ptr, i32, *u32, i32, *i32, i32, i32)) ptr;
+pub ext fun glfwSetPreeditCallback(window: ptr, callback: GLFWpreeditfun) ptr;
+
+# the C type of the callback glfwSetIMEStatusCallback takes
+#[convention("platform")]
+pub def GLFWimestatusfun: fun(ptr);
 
 # sets the IME status change callback for the window, returns the previous one
 #[library(GLFW)]
-pub ext fun glfwSetIMEStatusCallback(window: ptr, callback: fun(ptr)) ptr;
+pub ext fun glfwSetIMEStatusCallback(window: ptr, callback: GLFWimestatusfun) ptr;
+
+# the C type of the callback glfwSetPreeditCandidateCallback takes
+#[convention("platform")]
+pub def GLFWpreeditcandidatefun: fun(ptr, i32, i32, i32, i32);
 
 # sets the preedit candidate callback for the window, returns the previous one
 #[library(GLFW)]
-pub ext fun glfwSetPreeditCandidateCallback(window: ptr, callback: fun(ptr, i32, i32, i32, i32)) ptr;
+pub ext fun glfwSetPreeditCandidateCallback(window: ptr, callback: GLFWpreeditcandidatefun) ptr;
+
+# the C type of the callback glfwSetMouseButtonCallback takes
+#[convention("platform")]
+pub def GLFWmousebuttonfun: fun(ptr, i32, i32, i32);
 
 # sets the mouse button callback for the window, returns the previous one
 #[library(GLFW)]
-pub ext fun glfwSetMouseButtonCallback(window: ptr, callback: fun(ptr, i32, i32, i32)) ptr;
+pub ext fun glfwSetMouseButtonCallback(window: ptr, callback: GLFWmousebuttonfun) ptr;
+
+# the C type of the callback glfwSetCursorPosCallback takes
+#[convention("platform")]
+pub def GLFWcursorposfun: fun(ptr, f64, f64);
 
 # sets the cursor position callback for the window, returns the previous one
 #[library(GLFW)]
-pub ext fun glfwSetCursorPosCallback(window: ptr, callback: fun(ptr, f64, f64)) ptr;
+pub ext fun glfwSetCursorPosCallback(window: ptr, callback: GLFWcursorposfun) ptr;
+
+# the C type of the callback glfwSetCursorEnterCallback takes
+#[convention("platform")]
+pub def GLFWcursorenterfun: fun(ptr, i32);
 
 # sets the cursor enter/leave callback for the window, returns the previous one
 #[library(GLFW)]
-pub ext fun glfwSetCursorEnterCallback(window: ptr, callback: fun(ptr, i32)) ptr;
+pub ext fun glfwSetCursorEnterCallback(window: ptr, callback: GLFWcursorenterfun) ptr;
+
+# the C type of the callback glfwSetScrollCallback takes
+#[convention("platform")]
+pub def GLFWscrollfun: fun(ptr, f64, f64);
 
 # sets the scroll callback for the window, returns the previous one
 #[library(GLFW)]
-pub ext fun glfwSetScrollCallback(window: ptr, callback: fun(ptr, f64, f64)) ptr;
+pub ext fun glfwSetScrollCallback(window: ptr, callback: GLFWscrollfun) ptr;
+
+# the C type of the callback glfwSetDropCallback takes
+#[convention("platform")]
+pub def GLFWdropfun: fun(ptr, i32, **u8);
 
 # sets the path drop callback for the window, returns the previous one
 #[library(GLFW)]
-pub ext fun glfwSetDropCallback(window: ptr, callback: fun(ptr, i32, **u8)) ptr;
+pub ext fun glfwSetDropCallback(window: ptr, callback: GLFWdropfun) ptr;
 
 # returns whether the joystick is present
 #[library(GLFW)]
@@ -483,9 +571,13 @@ pub ext fun glfwGetJoystickUserPointer(jid: i32) ptr;
 #[library(GLFW)]
 pub ext fun glfwJoystickIsGamepad(jid: i32) i32;
 
+# the C type of the callback glfwSetJoystickCallback takes
+#[convention("platform")]
+pub def GLFWjoystickfun: fun(i32, i32);
+
 # sets the joystick configuration callback, returns the previous one
 #[library(GLFW)]
-pub ext fun glfwSetJoystickCallback(callback: fun(i32, i32)) ptr;
+pub ext fun glfwSetJoystickCallback(callback: GLFWjoystickfun) ptr;
 
 # adds the specified SDL_GameControllerDB gamepad mappings
 #[library(GLFW)]

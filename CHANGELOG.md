@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-11
+
+### Changed
+- **Breaking: requires mach 8 and builds against std 10.9.0** (briar-systems/mach#5311). `[project].mach` moves from `^7` to `^8` in the library and the demo, and the std pin lives in `mach.toml` as `pin`, where it was a `dep/std` gitlink. `.gitmodules` is gone and `dep/` is ignored, so `mach dep pull .` realizes it.
+- **Breaking: every callback type is called by the platform's C convention.** mach 8 calls a function type with no `#[convention]` by mach's own convention, which GLFW cannot call. `glfw.c` declares each callback type GLFW takes as a `#[convention("platform")]` alias under its C name (`GLFWkeyfun`), the `glfwSet*Callback` imports take those, and `KeyFun`, `ErrorFun` and the other callback types alias them. A mach function named where one is expected is converted to it, so a handler passed by name needs no change. A handler stored in a `fun(...)` of the consumer's own must use the callback type.
+- The demo's GL pointers are `#[convention("platform")]` aliases.
+
 ## [0.12.1] - 2026-12-05
 
 ### Changed
