@@ -50,8 +50,8 @@ need = []
 
 [dep.std]
 git = "https://github.com/briar-systems/mach-std"
-version = "^10.5.0"
-pin = "2f7223e7c4b5ad71385fc4a26095371c84450762"
+version = "^11.0.0"
+pin = "e0f0c11ebc45d0d873631be79ccfefc2a09d21bf"
 
 # the bindings from this checkout, so the demo always drives the tree it ships with
 [dep.glfw]
